@@ -19,6 +19,16 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Lint provjera pri release buildu za plugine (npr. stripe_android) traži biblioteku
+// play-services-tapandpay koja nije javno objavljena, pa se ta provjera preskače.
+subprojects {
+    tasks.configureEach {
+        if (name.startsWith("lintVital")) {
+            enabled = false
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
