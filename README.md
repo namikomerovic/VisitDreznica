@@ -46,14 +46,15 @@ Guests book and pay in the mobile app, while the administrator runs everything f
 
 | 🧭 Guest (mobile app) | 🛠️ Administrator (desktop app) |
 |---|---|
-| Browse and search rooms, equipment, activities and places | Dashboard with revenue, reservations and ratings |
+| Browse and search rooms, equipment, activities and places, with date and guest filters | Dashboard with revenue, occupancy, pending requests and today's schedule |
 | Details with photo gallery, reviews and map | Confirm, reject, cancel and complete reservations |
 | Book a stay, rent equipment or join an activity slot | Manage rooms, equipment, activities and slots, places, news |
-| Online card payment (Stripe) with refunds on cancellation | Manage users and code lists |
-| Favorites, reviews, notifications and news | Review moderation |
+| Online card payment (Stripe) with refunds on cancellation | Manage users (with booking history) and code lists |
+| Favorites, reviews, notifications, reminders and news | Review moderation (hide or show) |
 | Personalized recommendations (ML) with an explanation | PDF reports (finance, occupancy, activities) |
-| Map of places with directions | Recommendation model quality and manual retraining |
-| Sign-up, profile editing, password change and reset | Notifications about new paid reservations |
+| Map of places with directions | Equipment occupancy by day and activity participants |
+| Sign-up, profile editing, password change and reset | Recommendation model quality and manual retraining |
+| | Notifications about new paid reservations and guest cancellations |
 
 Both apps support **light and dark themes**, are available in **Bosnian and English**, and adapt to the screen size (phone, tablet, narrow and wide windows).
 The screenshots below are in Bosnian, the app's primary language.
@@ -65,8 +66,8 @@ The screenshots below are in Bosnian, the app's primary language.
 <table>
   <tr>
     <td align="center" width="25%"><img src="docs/screenshots/m02-pocetna.jpg" alt="Home" /><br/><sub><b>Home</b></sub></td>
-    <td align="center" width="25%"><img src="docs/screenshots/m03-pocetna-preporuke.jpg" alt="Recommendations and news" /><br/><sub><b>Recommendations and news</b></sub></td>
-    <td align="center" width="25%"><img src="docs/screenshots/m04-istrazi.jpg" alt="Explore" /><br/><sub><b>Explore</b></sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/m03-pocetna-preporuke.jpg" alt="Next reservation and news" /><br/><sub><b>Next reservation and news</b></sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/m04-istrazi.jpg" alt="Explore" /><br/><sub><b>Explore with date and guest filters</b></sub></td>
     <td align="center" width="25%"><img src="docs/screenshots/m05-detalji-sobe.jpg" alt="Room details" /><br/><sub><b>Room details</b></sub></td>
   </tr>
   <tr>
@@ -95,7 +96,7 @@ The screenshots below are in Bosnian, the app's primary language.
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/d02-dashboard.jpg" alt="Dashboard" /><br/><sub><b>Dashboard</b>: monthly revenue, reservations by status, ratings</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/d02-dashboard.jpg" alt="Dashboard" /><br/><sub><b>Dashboard</b>: revenue, room occupancy, arrivals and pending requests</sub></td>
     <td align="center" width="50%"><img src="docs/screenshots/d03-rezervacije.jpg" alt="Reservations" /><br/><sub><b>Reservations</b>: search and filters by type, status and period</sub></td>
   </tr>
   <tr>
@@ -104,11 +105,11 @@ The screenshots below are in Bosnian, the app's primary language.
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/d06-forma-sobe.jpg" alt="Room form" /><br/><sub><b>Room form</b>: amenities and gallery with a cover photo</sub></td>
-    <td align="center"><img src="docs/screenshots/d07-forma-mjesta.jpg" alt="Place form" /><br/><sub><b>Place form</b>: location is picked by clicking on the map</sub></td>
+    <td align="center"><img src="docs/screenshots/d07-forma-mjesta.jpg" alt="Place form" /><br/><sub><b>Place form</b>: location from address search or a click on the map</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/d08-aktivnost-termini.jpg" alt="Activity slots" /><br/><sub><b>Activity</b>: slots with guide and occupancy</sub></td>
-    <td align="center"><img src="docs/screenshots/d09-recenzije.jpg" alt="Reviews" /><br/><sub><b>Reviews</b>: filter by type and rating range</sub></td>
+    <td align="center"><img src="docs/screenshots/d09-recenzije.jpg" alt="Reviews" /><br/><sub><b>Reviews</b>: filter by type, visibility and rating; hide or show</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/d10-izvjestaji.jpg" alt="Reports" /><br/><sub><b>Reports</b>: three PDF reports for a chosen period</sub></td>
