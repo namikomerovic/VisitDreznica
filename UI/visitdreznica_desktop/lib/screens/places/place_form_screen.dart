@@ -1,11 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:visitdreznica_core/visitdreznica_core.dart';
 
-
 import '../../widgets/adaptive_row.dart';
+import '../../widgets/address_search_field.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/image_gallery.dart';
@@ -115,16 +116,8 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
 
   void _onMapTap(LatLng point) => setState(() => _setLocation(point, updateFields: true));
 
-  void _onCoordinatesTyped() {
-    final latitude = parseDecimal(_latitudeController.text);
-    final longitude = parseDecimal(_longitudeController.text);
-
-    if (latitude == null || longitude == null || latitude.abs() > 90 || longitude.abs() > 180) {
-      return;
-    }
-
-    final point = LatLng(latitude, longitude);
-    setState(() => _setLocation(point, updateFields: false));
+  void _onAddressSelected(LatLng point, String _) {
+    setState(() => _setLocation(point, updateFields: true));
     _mapKey.currentState?.centerOn(point);
   }
 
@@ -242,7 +235,6 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
     if (_loadError != null) return ErrorView(message: _loadError!, onRetry: _load);
 
     final theme = Theme.of(context);
-    final coordinateFormatter = [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]'))];
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
@@ -299,14 +291,15 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
                                 ),
                               ),
                               const SizedBox(height: 4),
+                              AddressSearchField(onSelected: _onAddressSelected),
+                              const SizedBox(height: 12),
                               AdaptiveRow(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(
                                     child: TextFormField(
                                       controller: _latitudeController,
-                                      inputFormatters: coordinateFormatter,
-                                      onChanged: (_) => _onCoordinatesTyped(),
+                                      readOnly: true,
                                       decoration: InputDecoration(
                                         labelText: tr.latitudeRequired,
                                         border: const OutlineInputBorder(),
@@ -320,8 +313,7 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
                                   Expanded(
                                     child: TextFormField(
                                       controller: _longitudeController,
-                                      inputFormatters: coordinateFormatter,
-                                      onChanged: (_) => _onCoordinatesTyped(),
+                                      readOnly: true,
                                       decoration: InputDecoration(
                                         labelText: tr.longitudeRequired,
                                         border: const OutlineInputBorder(),

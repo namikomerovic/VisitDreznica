@@ -23,6 +23,8 @@ class _RoomsScreenState extends State<RoomsScreen> {
 
   Timer? _debounce;
   int? _roomTypeId;
+  int? _minCapacity;
+  Map<int, ReviewSummaryItem> _ratings = {};
   bool? _isActive;
   int _queryVersion = 0;
 
@@ -32,6 +34,16 @@ class _RoomsScreenState extends State<RoomsScreen> {
     final api = context.read<ApiClient>();
     _service = RoomService(api);
     _roomTypes = LookupService(api, 'RoomTypes').getAll();
+    _loadRatings();
+  }
+
+  Future<void> _loadRatings() async {
+    try {
+      final ratings = await ReviewService(context.read<ApiClient>()).getSummaries(ItemType.room);
+      if (mounted) setState(() => _ratings = ratings);
+    } on ApiException {
+      // Bez ocjena kolona ostaje prazna; tabela radi normalno.
+    }
   }
 
   @override
@@ -120,6 +132,22 @@ class _RoomsScreenState extends State<RoomsScreen> {
                   ),
                   const SizedBox(width: 12),
                   SizedBox(
+                    width: 160,
+                    child: DropdownButtonFormField<int?>(
+                      initialValue: _minCapacity,
+                      decoration: InputDecoration(labelText: tr.minCapacity, isDense: true, border: const OutlineInputBorder()),
+                      items: [
+                        DropdownMenuItem(value: null, child: Text(tr.anyCapacity)),
+                        for (var count = 1; count <= 6; count++) DropdownMenuItem(value: count, child: Text('$count+')),
+                      ],
+                      onChanged: (value) {
+                        _minCapacity = value;
+                        _filtersChanged();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  SizedBox(
                     width: 170,
                     child: DropdownButtonFormField<bool?>(
                       initialValue: _isActive,
@@ -161,6 +189,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
                     name: _nameController.text,
                     roomTypeId: _roomTypeId,
                     isActive: _isActive,
+                    minCapacity: _minCapacity,
                   ),
                   page: page,
                   pageSize: pageSize,
@@ -211,6 +240,16 @@ class _RoomsScreenState extends State<RoomsScreen> {
                     flex: 2,
                     alignEnd: true,
                     cell: (room) => Text('${room.areaSquareMeters} m²'),
+                  ),
+                  PagedColumn(
+                    header: tr.averageRatingShort,
+                    flex: 2,
+                    alignEnd: true,
+                    hideBelow: 1000,
+                    cell: (room) {
+                      final rating = _ratings[room.id];
+                      return Text(rating == null ? '—' : '${Formatters.decimal(rating.averageRating)} ★ (${rating.reviewCount})');
+                    },
                   ),
                   PagedColumn(
                     header: tr.pricePerNightHeader,

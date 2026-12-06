@@ -37,7 +37,8 @@ public class ReviewService(VisitDreznicaDbContext dbContext, IMapper mapper, ICu
         CreatedAt = x.CreatedAt,
         UpdatedAt = x.UpdatedAt,
         UserId = x.UserId,
-        UserFullName = x.User.FirstName + " " + x.User.LastName
+        UserFullName = x.User.FirstName + " " + x.User.LastName,
+        IsHidden = x.IsHidden
     };
 
     protected override string EntityDisplayName => "recenzija";
@@ -46,6 +47,20 @@ public class ReviewService(VisitDreznicaDbContext dbContext, IMapper mapper, ICu
 
     protected override IQueryable<Review> ApplyFilters(IQueryable<Review> query, ReviewSearchObject search)
     {
+        if (currentUser.IsInRole(AppRoles.Admin))
+        {
+            if (search.IsHidden.HasValue)
+            {
+                query = query.Where(x => x.IsHidden == search.IsHidden.Value);
+            }
+        }
+        else
+        {
+            // Gost ne vidi sakrivene recenzije, osim vlastite.
+            var viewerId = currentUser.UserId;
+            query = query.Where(x => !x.IsHidden || x.UserId == viewerId);
+        }
+
         if (search.ItemType.HasValue && search.ItemId.HasValue)
         {
             query = query.Where(ItemTargets.Matches<Review>(search.ItemType.Value, search.ItemId.Value));
@@ -87,6 +102,7 @@ public class ReviewService(VisitDreznicaDbContext dbContext, IMapper mapper, ICu
             .Where(ItemTargets.Matches<Review>(item.ItemType, item.ItemId));
 
         var counts = await reviews
+            .Where(x => !x.IsHidden)
             .GroupBy(x => x.Rating)
             .Select(g => new { Rating = g.Key, Count = g.Count() })
             .ToListAsync();
@@ -116,6 +132,7 @@ public class ReviewService(VisitDreznicaDbContext dbContext, IMapper mapper, ICu
     public async Task<List<ReviewSummaryItemResponse>> GetSummariesAsync(ItemType itemType) =>
         await DbContext.Reviews.AsNoTracking()
             .Where(ItemTargets.OfType<Review>(itemType))
+            .Where(x => !x.IsHidden)
             .Select(x => new { ItemId = x.RoomId ?? x.EquipmentId ?? x.ActivityId ?? x.PlaceId ?? 0, x.Rating })
             .GroupBy(x => x.ItemId)
             .Select(g => new ReviewSummaryItemResponse
@@ -199,6 +216,17 @@ public class ReviewService(VisitDreznicaDbContext dbContext, IMapper mapper, ICu
 
         DbContext.Reviews.Remove(review);
         await DbContext.SaveChangesAsync();
+    }
+
+    public async Task<ReviewResponse> SetHiddenAsync(int id, ReviewVisibilityRequest request)
+    {
+        var review = await DbContext.Reviews.FirstOrDefaultAsync(x => x.Id == id)
+                     ?? throw new NotFoundException("Tražena recenzija ne postoji.");
+
+        review.IsHidden = request.IsHidden;
+        await DbContext.SaveChangesAsync();
+
+        return await GetByIdAsync(id);
     }
 
     private static string? Normalize(string? comment) =>

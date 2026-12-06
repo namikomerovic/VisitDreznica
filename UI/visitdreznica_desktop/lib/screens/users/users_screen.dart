@@ -20,9 +20,11 @@ class _UsersScreenState extends State<UsersScreen> {
   final _textController = TextEditingController();
   late final UserService _service;
   late final Future<List<LookupItem>> _roles;
+  late final Future<List<City>> _cities;
 
   Timer? _debounce;
   int? _roleId;
+  int? _cityId;
   bool? _isActive;
   int _queryVersion = 0;
 
@@ -32,6 +34,7 @@ class _UsersScreenState extends State<UsersScreen> {
     final api = context.read<ApiClient>();
     _service = UserService(api);
     _roles = LookupService(api, 'Roles').getAll();
+    _cities = CityService(api).getAll();
   }
 
   @override
@@ -109,6 +112,27 @@ class _UsersScreenState extends State<UsersScreen> {
                   ),
                   const SizedBox(width: 12),
                   SizedBox(
+                    width: 200,
+                    child: FutureBuilder<List<City>>(
+                      future: _cities,
+                      builder: (context, snapshot) => DropdownButtonFormField<int?>(
+                        initialValue: _cityId,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: tr.city, isDense: true, border: const OutlineInputBorder()),
+                        items: [
+                          DropdownMenuItem(value: null, child: Text(tr.allCities)),
+                          for (final city in snapshot.data ?? const <City>[])
+                            DropdownMenuItem(value: city.id, child: Text(city.name, overflow: TextOverflow.ellipsis)),
+                        ],
+                        onChanged: (value) {
+                          _cityId = value;
+                          _filtersChanged();
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  SizedBox(
                     width: 170,
                     child: DropdownButtonFormField<bool?>(
                       initialValue: _isActive,
@@ -139,7 +163,7 @@ class _UsersScreenState extends State<UsersScreen> {
                 key: _tableKey,
                 query: _queryVersion,
                 load: (page, pageSize) => _service.getPage(
-                  UserSearch(text: _textController.text, roleId: _roleId, isActive: _isActive),
+                  UserSearch(text: _textController.text, roleId: _roleId, isActive: _isActive, cityId: _cityId),
                   page: page,
                   pageSize: pageSize,
                 ),

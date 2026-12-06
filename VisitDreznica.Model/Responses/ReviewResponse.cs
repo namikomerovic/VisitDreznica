@@ -14,4 +14,5 @@ public class ReviewResponse
     public DateTime? UpdatedAt { get; set; }
     public int UserId { get; set; }
     public string UserFullName { get; set; } = string.Empty;
+    public bool IsHidden { get; set; }
 }

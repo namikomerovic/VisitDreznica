@@ -6,9 +6,9 @@ public class DashboardResponse
 {
     public decimal RevenueThisMonth { get; set; }
     public decimal RevenueLastMonth { get; set; }
-    public int ReservationsThisMonth { get; set; }
     public int AwaitingConfirmation { get; set; }
-    public int UpcomingArrivals { get; set; }
+    public int ArrivalsToday { get; set; }
+    public double RoomOccupancyThisMonth { get; set; }
     public double? AverageRating { get; set; }
     public int ReviewCount { get; set; }
     public int GuestCount { get; set; }

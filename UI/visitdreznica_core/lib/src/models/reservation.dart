@@ -170,6 +170,10 @@ class ReservationSearch {
     this.statuses = const {},
     this.from,
     this.to,
+    this.userId,
+    this.equipmentId,
+    this.activitySlotId,
+    this.orderByStartTime = false,
   });
 
   final String? guestName;
@@ -177,6 +181,10 @@ class ReservationSearch {
   final Set<ReservationStatus> statuses;
   final DateTime? from;
   final DateTime? to;
+  final int? userId;
+  final int? equipmentId;
+  final int? activitySlotId;
+  final bool orderByStartTime;
 
   Map<String, dynamic> toQuery({required int page, required int pageSize}) {
     final name = guestName?.trim();
@@ -186,6 +194,10 @@ class ReservationSearch {
       'pageSize': pageSize,
       if (name != null && name.isNotEmpty) 'guestName': name,
       if (type != null) 'type': type!.value,
+      if (userId != null) 'userId': userId,
+      if (equipmentId != null) 'equipmentId': equipmentId,
+      if (activitySlotId != null) 'activitySlotId': activitySlotId,
+      if (orderByStartTime) 'orderByStartTime': true,
       if (statuses.isNotEmpty)
         'statuses': statuses.map((x) => x.value).toList(),
       if (from != null)

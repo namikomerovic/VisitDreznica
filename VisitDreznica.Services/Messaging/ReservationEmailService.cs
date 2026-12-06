@@ -91,6 +91,46 @@ public class ReservationEmailService(
         });
     }
 
+    public async Task NotifyReminderAsync(int reservationId)
+    {
+        var data = await dbContext.Reservations
+            .AsNoTracking()
+            .Where(x => x.Id == reservationId)
+            .Select(x => new
+            {
+                x.StartTime,
+                x.EndTime,
+                x.User.Email,
+                x.User.FirstName,
+                Type = x is RoomReservation
+                    ? ReservationType.Room
+                    : x is EquipmentReservation
+                        ? ReservationType.Equipment
+                        : ReservationType.Activity
+            })
+            .FirstOrDefaultAsync();
+
+        if (data is null || string.IsNullOrWhiteSpace(data.Email))
+        {
+            return;
+        }
+
+        var rows = new List<(string Label, string Value)>
+        {
+            ("Vrsta", ReservationText.TypeLabel(data.Type)),
+            ("Početak", ReservationText.FormatLocal(data.StartTime)),
+            ("Kraj", ReservationText.FormatLocal(data.EndTime))
+        };
+
+        await emailQueue.EnqueueAsync(new EmailMessage
+        {
+            To = data.Email,
+            ToName = data.FirstName,
+            Subject = "Podsjetnik: vaša rezervacija je sutra",
+            HtmlBody = BuildHtml(data.FirstName, "Podsjećamo vas da vaša rezervacija počinje za manje od 24 sata. Vidimo se u Drežnici!", rows, null)
+        });
+    }
+
     private static string BuildHtml(string firstName, string intro, List<(string Label, string Value)> rows, string? note)
     {
         var html = new StringBuilder();

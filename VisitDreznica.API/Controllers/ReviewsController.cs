@@ -39,6 +39,11 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
     public Task<ReviewResponse> Update(int id, [FromBody] ReviewUpdateRequest request) =>
         reviewService.UpdateAsync(id, request);
 
+    [HttpPut("{id:int}/visibility")]
+    [Authorize(Roles = AppRoles.Admin)]
+    public Task<ReviewResponse> SetVisibility(int id, [FromBody] ReviewVisibilityRequest request) =>
+        reviewService.SetHiddenAsync(id, request);
+
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

@@ -6,6 +6,7 @@ using System.Globalization;
 using VisitDreznica.Services.Reservations;
 using VisitDreznica.Services.Payments;
 using VisitDreznica.Model.Messaging;
+using VisitDreznica.Services.Places;
 
 namespace VisitDreznica.API.Configuration;
 
@@ -67,6 +68,13 @@ public static class ConfigurationExtensions
         PublishableKey = configuration.GetRequired("STRIPE_PUBLISHABLE_KEY"),
         Currency = configuration.GetRequired("STRIPE_CURRENCY").ToLowerInvariant(),
         UnpaidReservationExpiryMinutes = int.Parse(configuration.GetRequired("UNPAID_RESERVATION_EXPIRY_MINUTES"))
+    };
+
+    public static GeocodingSettings GetGeocodingSettings(this IConfiguration configuration) =>
+    new()
+    {
+        BaseUrl = configuration.GetRequired("GEOCODING_BASE_URL"),
+        UserAgent = configuration.GetRequired("GEOCODING_USER_AGENT")
     };
 
     public static RabbitMqSettings GetRabbitMqSettings(this IConfiguration configuration) =>

@@ -12,6 +12,7 @@ class Review {
     required this.createdAt,
     required this.userId,
     required this.userFullName,
+    this.isHidden = false,
   });
 
   final int id;
@@ -23,6 +24,7 @@ class Review {
   final DateTime createdAt;
   final int userId;
   final String userFullName;
+  final bool isHidden;
 
   factory Review.fromJson(Map<String, dynamic> json) => Review(
         id: json['id'] as int,
@@ -34,6 +36,7 @@ class Review {
         createdAt: DateTime.parse(json['createdAt'] as String),
         userId: json['userId'] as int,
         userFullName: json['userFullName'] as String,
+        isHidden: json['isHidden'] as bool? ?? false,
       );
 }
 

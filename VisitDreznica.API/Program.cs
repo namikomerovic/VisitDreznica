@@ -78,6 +78,9 @@ builder.Services.AddScoped(typeof(IEntityImageService<>), typeof(EntityImageServ
 builder.Services.AddScoped<IActivityService, ActivityService>();
 builder.Services.AddScoped<IActivitySlotService, ActivitySlotService>();
 builder.Services.AddScoped<IPlaceService, PlaceService>();
+builder.Services.AddSingleton(builder.Configuration.GetGeocodingSettings());
+builder.Services.AddHttpClient(GeocodingService.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddScoped<IGeocodingService, GeocodingService>();
 builder.Services.AddScoped(typeof(IGalleryImageService<,>), typeof(GalleryImageService<,>));
 builder.Services.AddScoped<INewsService, NewsService>();
 builder.Services.AddScoped<IUserService, UserService>();
@@ -89,6 +92,8 @@ builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IReservationPaymentService, ReservationPaymentService>();
 builder.Services.AddScoped<IReservationExpiryService, ReservationExpiryService>();
 builder.Services.AddHostedService<ReservationExpiryWorker>();
+builder.Services.AddScoped<IReservationReminderService, ReservationReminderService>();
+builder.Services.AddHostedService<ReservationReminderWorker>();
 builder.Services.AddSingleton(builder.Configuration.GetRabbitMqSettings());
 builder.Services.AddSingleton<IEmailQueue, RabbitMqEmailQueue>();
 builder.Services.AddScoped<IReservationEmailService, ReservationEmailService>();

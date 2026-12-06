@@ -93,9 +93,10 @@ class UserUpsertRequest {
 }
 
 class UserSearch {
-  UserSearch({this.text, this.roleId, this.isActive});
+  UserSearch({this.text, this.roleId, this.isActive, this.cityId});
 
   final String? text;
+  final int? cityId;
   final int? roleId;
   final bool? isActive;
 
@@ -108,6 +109,7 @@ class UserSearch {
       if (trimmed != null && trimmed.isNotEmpty) 'text': trimmed,
       if (roleId != null) 'roleId': roleId,
       if (isActive != null) 'isActive': isActive,
+      if (cityId != null) 'cityId': cityId,
     };
   }
 }

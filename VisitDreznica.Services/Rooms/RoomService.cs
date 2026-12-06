@@ -8,6 +8,7 @@ using VisitDreznica.Model.SearchObjects;
 using VisitDreznica.Services.Base;
 using VisitDreznica.Services.Database;
 using VisitDreznica.Services.Database.Entities;
+using VisitDreznica.Services.Reservations;
 using VisitDreznica.Services.Security;
 
 namespace VisitDreznica.Services.Rooms;
@@ -47,6 +48,19 @@ public class RoomService(VisitDreznicaDbContext dbContext, IMapper mapper, ICurr
         if (search.MaxPrice.HasValue)
         {
             query = query.Where(x => x.PricePerNight <= search.MaxPrice.Value);
+        }
+
+        // Samo sobe koje nisu zauzete u odabranom periodu (isto pravilo kao pri kreiranju rezervacije).
+        if (search.CheckIn.HasValue && search.CheckOut.HasValue && search.CheckOut > search.CheckIn)
+        {
+            var start = RoomReservationService.ToCheckInTime(search.CheckIn.Value);
+            var end = RoomReservationService.ToCheckOutTime(search.CheckOut.Value);
+
+            query = query.Where(room => !DbContext.RoomReservations.Any(x =>
+                x.RoomId == room.Id &&
+                ReservationRules.ActiveStatuses.Contains(x.Status) &&
+                x.StartTime < end &&
+                start < x.EndTime));
         }
 
         return query;

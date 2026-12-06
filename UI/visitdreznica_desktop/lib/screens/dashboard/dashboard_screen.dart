@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 import 'package:visitdreznica_core/visitdreznica_core.dart';
 
 import '../../layout/admin_section.dart';
+import '../../widgets/dialogs.dart';
 import '../../widgets/equal_height_grid.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/reservation_status_chip.dart';
+import '../reservations/reservation_details_dialog.dart';
 import 'revenue_chart.dart';
 import 'status_breakdown.dart';
 
@@ -20,10 +22,16 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardData {
-  _DashboardData(this.summary, this.recent);
+  _DashboardData(this.summary, this.recent, this.pending, this.today);
 
   final DashboardResponse summary;
   final List<Reservation> recent;
+
+  /// Plaćene rezervacije koje čekaju potvrdu administratora.
+  final List<Reservation> pending;
+
+  /// Današnji dolasci, najmovi i termini.
+  final List<Reservation> today;
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
@@ -37,14 +45,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<_DashboardData> _load() async {
     final api = context.read<ApiClient>();
+    final reservations = ReservationService(api);
+    final today = DateUtils.dateOnly(DateTime.now());
+
     final results = await Future.wait([
       ReportService(api).getDashboard(),
-      ReservationService(api).getPage(ReservationSearch(), pageSize: 5),
+      reservations.getPage(ReservationSearch(), pageSize: 5),
+      reservations.getPage(
+        ReservationSearch(statuses: {ReservationStatus.pending}, orderByStartTime: true),
+        pageSize: 50,
+      ),
+      reservations.getPage(
+        ReservationSearch(
+          statuses: {ReservationStatus.pending, ReservationStatus.confirmed},
+          from: today,
+          to: today,
+          orderByStartTime: true,
+        ),
+        pageSize: 20,
+      ),
     ]);
 
     return _DashboardData(
       results[0] as DashboardResponse,
       (results[1] as PageResult<Reservation>).items,
+      (results[2] as PageResult<Reservation>).items.where((x) => x.isPaid).take(5).toList(),
+      (results[3] as PageResult<Reservation>).items,
     );
   }
 
@@ -144,10 +170,11 @@ class _DashboardContent extends StatelessWidget {
               trend: _Trend.from(summary.revenueThisMonth, summary.revenueLastMonth),
             ),
             _KpiCard(
-              icon: Icons.event_available_outlined,
+              icon: Icons.bed_outlined,
               color: AppColors.room,
-              title: tr.kpiReservationsThisMonth,
-              value: '${summary.reservationsThisMonth}',
+              title: tr.kpiRoomOccupancy,
+              value: '${Formatters.decimal(summary.roomOccupancyThisMonth)} %',
+              subtitle: tr.kpiRoomOccupancyHint,
             ),
             _KpiCard(
               icon: Icons.pending_actions_outlined,
@@ -160,8 +187,8 @@ class _DashboardContent extends StatelessWidget {
             _KpiCard(
               icon: Icons.luggage_outlined,
               color: AppColors.activity,
-              title: tr.kpiArrivals7Days,
-              value: '${summary.upcomingArrivals}',
+              title: tr.kpiArrivalsToday,
+              value: '${summary.arrivalsToday}',
             ),
             _KpiCard(
               icon: Icons.star_outline,
@@ -198,6 +225,21 @@ class _DashboardContent extends StatelessWidget {
           narrowRight: _Panel(
             title: tr.reservationsByStatus,
             child: StatusBreakdown(data: summary.reservationsByStatus),
+          ),
+        ),
+        const SizedBox(height: 20),
+        _TwoColumns(
+          left: _Panel(
+            title: tr.pendingRequests,
+            action: TextButton(
+              onPressed: () => onOpen(AdminSection.reservations),
+              child: Text(tr.showAll),
+            ),
+            child: _PendingRequests(items: data.pending, onChanged: onRefresh),
+          ),
+          right: _Panel(
+            title: tr.todaySchedule,
+            child: _TodaySchedule(items: data.today, onChanged: onRefresh),
           ),
         ),
         const SizedBox(height: 20),
@@ -542,6 +584,124 @@ class _TopItems extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Plaćene rezervacije koje čekaju potvrdu, s brzim akcijama Potvrdi / Odbij.
+class _PendingRequests extends StatelessWidget {
+  const _PendingRequests({required this.items, required this.onChanged});
+
+  final List<Reservation> items;
+  final VoidCallback onChanged;
+
+  Future<void> _confirm(BuildContext context, Reservation reservation) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: tr.confirmReservationTitle,
+      message: tr.confirmReservationQuestion(reservation.userFullName, reservation.itemName),
+      confirmLabel: tr.confirm,
+    );
+
+    if (!confirmed || !context.mounted) return;
+
+    try {
+      await ReservationService(context.read<ApiClient>()).confirm(reservation.id);
+      if (!context.mounted) return;
+      showMessage(context, tr.reservationConfirmed);
+      onChanged();
+    } on ApiException catch (e) {
+      if (context.mounted) showMessage(context, e.message, isError: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final api = context.read<ApiClient>();
+
+    if (items.isEmpty) {
+      return Text(tr.noPendingRequests);
+    }
+
+    return Column(
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              children: [
+                _Thumb(
+                  type: items[i].itemType,
+                  url: itemImageUrl(api, items[i].itemType, _RecentReservations._itemId(items[i]) ?? 0,
+                      coverImageId: items[i].coverImageId, hasImage: items[i].hasImage),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(items[i].itemName, style: theme.textTheme.titleSmall, overflow: TextOverflow.ellipsis),
+                      Text('${items[i].userFullName} · ${items[i].periodLabel}',
+                          style: theme.textTheme.bodySmall, overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  onPressed: () => showReservationDetailsDialog(context, items[i].id, onChanged: onChanged),
+                  child: Text(tr.reject),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: () => _confirm(context, items[i]),
+                  child: Text(tr.confirm),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Današnji dolasci gostiju, najmovi opreme i termini aktivnosti.
+class _TodaySchedule extends StatelessWidget {
+  const _TodaySchedule({required this.items, required this.onChanged});
+
+  final List<Reservation> items;
+  final VoidCallback onChanged;
+
+  static IconData _icon(ReservationType type) => switch (type) {
+        ReservationType.room => Icons.luggage_outlined,
+        ReservationType.equipment => Icons.kayaking_outlined,
+        ReservationType.activity => Icons.hiking_outlined,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    if (items.isEmpty) {
+      return Text(tr.nothingToday);
+    }
+
+    return Column(
+      children: [
+        for (final item in items)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            leading: Icon(_icon(item.type), color: AppColors.forItemType(item.itemType)),
+            title: Text(item.itemName, overflow: TextOverflow.ellipsis),
+            subtitle: Text('${Formatters.time(item.startTime)} · ${item.userFullName}',
+                style: theme.textTheme.bodySmall),
+            trailing: ReservationStatusChip(status: item.status),
+            onTap: () => showReservationDetailsDialog(context, item.id, onChanged: onChanged),
           ),
       ],
     );

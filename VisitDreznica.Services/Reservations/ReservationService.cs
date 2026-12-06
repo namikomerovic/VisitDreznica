@@ -60,6 +60,21 @@ public class ReservationService(
             _ => query
         };
 
+        if (search.RoomId.HasValue)
+        {
+            query = query.Where(x => x is RoomReservation && ((RoomReservation)x).RoomId == search.RoomId.Value);
+        }
+
+        if (search.EquipmentId.HasValue)
+        {
+            query = query.Where(x => x is EquipmentReservation && ((EquipmentReservation)x).EquipmentId == search.EquipmentId.Value);
+        }
+
+        if (search.ActivitySlotId.HasValue)
+        {
+            query = query.Where(x => x is ActivityReservation && ((ActivityReservation)x).ActivitySlotId == search.ActivitySlotId.Value);
+        }
+
         if (search.Statuses is { Count: > 0 })
         {
             query = query.Where(x => search.Statuses.Contains(x.Status));
@@ -169,6 +184,11 @@ public class ReservationService(
 
         await reservationEmailService.NotifyStatusChangedAsync(reservation.Id);
         await notificationPublisher.ReservationStatusChangedAsync(reservation.Id);
+
+        if (!isAdmin && reservation.Status == ReservationStatus.Cancelled)
+        {
+            await notificationPublisher.ReservationCancelledByGuestAsync(reservation.Id);
+        }
 
         return await GetByIdAsync(id);
     }

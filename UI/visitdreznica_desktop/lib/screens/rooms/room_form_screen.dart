@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:visitdreznica_core/visitdreznica_core.dart';
 
 import '../../widgets/adaptive_row.dart';
+import '../../widgets/add_lookup_dialog.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/image_gallery.dart';
@@ -64,6 +65,24 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
     _areaController.dispose();
     _priceController.dispose();
     super.dispose();
+  }
+
+  /// Novi tip sobe iz modala; nakon dodavanja odmah je odabran u padajućoj listi.
+  Future<void> _addRoomType() async {
+    final name = await showAddLookupDialog(context, title: tr.newRoomType, service: _roomTypesService);
+    if (name == null || !mounted) return;
+
+    try {
+      final types = await _roomTypesService.getAll();
+      if (!mounted) return;
+      setState(() {
+        _roomTypes = types;
+        _roomTypeId = types.where((x) => x.name == name).firstOrNull?.id ?? _roomTypeId;
+      });
+      showMessage(context, tr.roomTypeAdded(name));
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message, isError: true);
+    }
   }
 
   Future<void> _load() async {
@@ -326,16 +345,33 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
           },
         ),
         const SizedBox(height: 12),
-        DropdownButtonFormField<int>(
-          initialValue: _roomTypeId,
-          decoration: InputDecoration(
-            labelText: tr.roomTypeRequired,
-            border: const OutlineInputBorder(),
-            errorText: _serverError('roomTypeId'),
-          ),
-          items: [for (final type in _roomTypes) DropdownMenuItem(value: type.id, child: Text(type.name))],
-          onChanged: (value) => setState(() => _roomTypeId = value),
-          validator: (value) => value == null ? tr.selectRoomType : null,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<int>(
+                key: ValueKey('${_roomTypes.length}-$_roomTypeId'),
+                initialValue: _roomTypeId,
+                decoration: InputDecoration(
+                  labelText: tr.roomTypeRequired,
+                  border: const OutlineInputBorder(),
+                  errorText: _serverError('roomTypeId'),
+                ),
+                items: [for (final type in _roomTypes) DropdownMenuItem(value: type.id, child: Text(type.name))],
+                onChanged: (value) => setState(() => _roomTypeId = value),
+                validator: (value) => value == null ? tr.selectRoomType : null,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: IconButton.filledTonal(
+                tooltip: tr.newRoomType,
+                onPressed: _addRoomType,
+                icon: const Icon(Icons.add),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         AdaptiveRow(

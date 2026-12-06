@@ -14,6 +14,11 @@ class PlaceService {
     return PageResult.fromJson(json, Place.fromJson);
   }
 
+  Future<List<GeocodingResult>> geocode(String query) async {
+    final json = await _api.get('Places/geocode', query: {'query': query}) as List<dynamic>;
+    return json.map((x) => GeocodingResult.fromJson(x as Map<String, dynamic>)).toList();
+  }
+
   Future<Place> getById(int id) async => Place.fromJson(await _api.get('Places/$id') as Map<String, dynamic>);
 
   Future<Place> insert(PlaceUpsertRequest request) async =>

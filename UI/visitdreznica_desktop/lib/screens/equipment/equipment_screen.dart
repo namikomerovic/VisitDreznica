@@ -7,6 +7,7 @@ import 'package:visitdreznica_core/visitdreznica_core.dart';
 import '../../widgets/filter_bar.dart';
 import '../../widgets/paged_table.dart';
 import 'equipment_form_screen.dart';
+import 'equipment_occupancy_dialog.dart';
 
 class EquipmentScreen extends StatefulWidget {
   const EquipmentScreen({super.key});
@@ -26,12 +27,30 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
   bool? _isActive;
   int _queryVersion = 0;
 
+  /// Broj komada izdatih danas, po opremi.
+  Map<int, int> _rentedToday = {};
+
   @override
   void initState() {
     super.initState();
     final api = context.read<ApiClient>();
     _service = EquipmentService(api);
     _types = LookupService(api, 'EquipmentTypes').getAll();
+    _loadRentedToday();
+  }
+
+  Future<void> _loadRentedToday() async {
+    try {
+      final rentals = await loadEquipmentRentals(context.read<ApiClient>(), DateUtils.dateOnly(DateTime.now()));
+      final counts = <int, int>{};
+      for (final rental in rentals) {
+        final id = rental.equipmentId;
+        if (id != null) counts[id] = (counts[id] ?? 0) + (rental.quantity ?? 0);
+      }
+      if (mounted) setState(() => _rentedToday = counts);
+    } on ApiException {
+      // Kolona "Izdato danas" tada ostaje prazna; tabela radi normalno.
+    }
   }
 
   @override
@@ -121,6 +140,11 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                     ),
                   ),
                   const Spacer(),
+                  OutlinedButton.icon(
+                    onPressed: () => showDialog<void>(context: context, builder: (_) => const EquipmentOccupancyDialog()),
+                    icon: const Icon(Icons.calendar_view_day_outlined),
+                    label: Text(tr.occupancyByDay),
+                  ),
                   FilledButton.icon(
                     onPressed: () => _openForm(),
                     icon: const Icon(Icons.add),
@@ -170,6 +194,13 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                     flex: 2,
                     alignEnd: true,
                     cell: (item) => Text('${item.totalQuantity}'),
+                  ),
+                  PagedColumn(
+                    header: tr.rentedToday,
+                    flex: 2,
+                    alignEnd: true,
+                    hideBelow: 1100,
+                    cell: (item) => Text('${_rentedToday[item.id] ?? 0}'),
                   ),
                   PagedColumn(
                     header: tr.firstHour,

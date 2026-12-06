@@ -4,6 +4,7 @@ import 'package:visitdreznica_core/visitdreznica_core.dart';
 
 import '../../widgets/item_thumbnail.dart';
 import '../../widgets/status_chip.dart';
+import '../../widgets/type_filter_chips.dart';
 import 'reservation_details_screen.dart';
 
 enum _Filter {
@@ -38,6 +39,7 @@ class ReservationsTabState extends State<ReservationsTab> {
   late final ReservationService _service;
 
   _Filter _filter = _Filter.active;
+  ReservationType? _type;
   List<Reservation> _items = [];
   bool _loading = true;
   String? _error;
@@ -59,7 +61,7 @@ class ReservationsTabState extends State<ReservationsTab> {
 
     try {
       final page = await _service.getPage(
-        ReservationSearch(statuses: _filter.statuses),
+        ReservationSearch(statuses: _filter.statuses, type: _type),
         pageSize: 50,
       );
       if (!mounted || requestId != _requestId) return;
@@ -105,6 +107,19 @@ class ReservationsTabState extends State<ReservationsTab> {
             ),
           ),
         ),
+        TypeFilterChips<ReservationType>(
+          values: ReservationType.values,
+          labelOf: (type) => type.label,
+          selected: _type,
+          onSelected: (type) {
+            setState(() {
+              _type = type;
+              _items = [];
+            });
+            reload();
+          },
+        ),
+        const SizedBox(height: 8),
         Expanded(child: _buildList()),
       ],
     );

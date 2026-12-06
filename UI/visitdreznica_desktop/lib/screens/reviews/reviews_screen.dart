@@ -13,11 +13,14 @@ class ReviewsScreen extends StatefulWidget {
   State<ReviewsScreen> createState() => _ReviewsScreenState();
 }
 
+enum _ReviewAction { toggleHidden, delete }
+
 class _ReviewsScreenState extends State<ReviewsScreen> {
   final _tableKey = GlobalKey<PagedTableState<Review>>();
   late final ReviewService _service;
 
   ItemType? _itemType;
+  bool? _isHidden;
   RangeValues _ratings = const RangeValues(1, 5);
   int _queryVersion = 0;
 
@@ -30,7 +33,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
   void _filtersChanged() => setState(() => _queryVersion++);
 
   Future<void> _open(Review review) async {
-    final delete = await showDialog<bool>(
+    final action = await showDialog<_ReviewAction>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text('${review.itemType.label}: ${review.itemName}'),
@@ -46,20 +49,41 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                   style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 16),
               Text(review.comment?.isNotEmpty == true ? review.comment! : tr.noComment),
+              if (review.isHidden) ...[
+                const SizedBox(height: 16),
+                Text(tr.hiddenReviewHint, style: Theme.of(context).textTheme.bodySmall),
+              ],
             ],
           ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(context, _ReviewAction.delete),
             child: Text(tr.deleteReview, style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
-          FilledButton(onPressed: () => Navigator.pop(context, false), child: Text(tr.close)),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.pop(context, _ReviewAction.toggleHidden),
+            icon: Icon(review.isHidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+            label: Text(review.isHidden ? tr.showReview : tr.hideReview),
+          ),
+          FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr.close)),
         ],
       ),
     );
 
-    if (delete != true || !mounted) return;
+    if (action == null || !mounted) return;
+
+    if (action == _ReviewAction.toggleHidden) {
+      try {
+        final updated = await _service.setHidden(review.id, !review.isHidden);
+        if (!mounted) return;
+        showMessage(context, updated.isHidden ? tr.reviewHiddenMessage : tr.reviewShownMessage);
+        _tableKey.currentState?.reload();
+      } on ApiException catch (e) {
+        if (mounted) showMessage(context, e.message, isError: true);
+      }
+      return;
+    }
 
     final confirmed = await showConfirmDialog(
       context,
@@ -108,6 +132,22 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                       },
                     ),
                   ),
+                  SizedBox(
+                    width: 180,
+                    child: DropdownButtonFormField<bool?>(
+                      initialValue: _isHidden,
+                      decoration: InputDecoration(labelText: tr.visibility, isDense: true, border: const OutlineInputBorder()),
+                      items: [
+                        DropdownMenuItem(value: null, child: Text(tr.all)),
+                        DropdownMenuItem(value: false, child: Text(tr.visibleReviews)),
+                        DropdownMenuItem(value: true, child: Text(tr.hiddenReviews)),
+                      ],
+                      onChanged: (value) {
+                        _isHidden = value;
+                        _filtersChanged();
+                      },
+                    ),
+                  ),
                   const SizedBox(width: 24),
                   Text(tr.ratingRange(_ratings.start.round(), _ratings.end.round())),
                   SizedBox(
@@ -143,6 +183,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                   itemType: _itemType,
                   minRating: _ratings.start.round(),
                   maxRating: _ratings.end.round(),
+                  isHidden: _isHidden,
                   page: page,
                   pageSize: pageSize,
                 ),
@@ -166,6 +207,15 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                     ),
                   ),
                   PagedColumn(header: tr.guest, flex: 3, cell: (r) => Text(r.userFullName)),
+                  PagedColumn(
+                    header: tr.status,
+                    width: 110,
+                    hideBelow: 1000,
+                    cell: (r) => Text(
+                      r.isHidden ? tr.reviewHidden : tr.reviewVisible,
+                      style: TextStyle(color: r.isHidden ? AppColors.danger : AppColors.success),
+                    ),
+                  ),
                   PagedColumn(
                     header: tr.date,
                     flex: 2,

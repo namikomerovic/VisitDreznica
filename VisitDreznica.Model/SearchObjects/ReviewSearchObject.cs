@@ -10,4 +10,7 @@ public class ReviewSearchObject : BaseSearchObject
     public int? MinRating { get; set; }
     public bool OnlyMine { get; set; }
     public int? MaxRating { get; set; }
+
+    /// <summary>Samo za administratora: filter po vidljivosti recenzije.</summary>
+    public bool? IsHidden { get; set; }
 }

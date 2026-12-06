@@ -6,9 +6,9 @@ class DashboardResponse {
   DashboardResponse({
     required this.revenueThisMonth,
     required this.revenueLastMonth,
-    required this.reservationsThisMonth,
     required this.awaitingConfirmation,
-    required this.upcomingArrivals,
+    required this.arrivalsToday,
+    required this.roomOccupancyThisMonth,
     required this.averageRating,
     required this.reviewCount,
     required this.guestCount,
@@ -19,9 +19,9 @@ class DashboardResponse {
 
   final double revenueThisMonth;
   final double revenueLastMonth;
-  final int reservationsThisMonth;
   final int awaitingConfirmation;
-  final int upcomingArrivals;
+  final int arrivalsToday;
+  final double roomOccupancyThisMonth;
   final double? averageRating;
   final int reviewCount;
   final int guestCount;
@@ -32,9 +32,9 @@ class DashboardResponse {
   factory DashboardResponse.fromJson(Map<String, dynamic> json) => DashboardResponse(
         revenueThisMonth: _toDouble(json['revenueThisMonth']),
         revenueLastMonth: _toDouble(json['revenueLastMonth']),
-        reservationsThisMonth: json['reservationsThisMonth'] as int,
         awaitingConfirmation: json['awaitingConfirmation'] as int,
-        upcomingArrivals: json['upcomingArrivals'] as int,
+        arrivalsToday: json['arrivalsToday'] as int,
+        roomOccupancyThisMonth: _toDouble(json['roomOccupancyThisMonth']),
         averageRating: json['averageRating'] == null ? null : _toDouble(json['averageRating']),
         reviewCount: json['reviewCount'] as int,
         guestCount: json['guestCount'] as int,

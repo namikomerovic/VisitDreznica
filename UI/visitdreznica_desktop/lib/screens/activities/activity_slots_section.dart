@@ -4,6 +4,7 @@ import 'package:visitdreznica_core/visitdreznica_core.dart';
 
 import '../../widgets/paged_table.dart';
 import 'slot_dialog.dart';
+import 'slot_participants_dialog.dart';
 
 class ActivitySlotsSection extends StatefulWidget {
   const ActivitySlotsSection({super.key, required this.activity, required this.guides, required this.onChanged});
@@ -99,6 +100,16 @@ class _ActivitySlotsSectionState extends State<ActivitySlotsSection> {
                     fontWeight: FontWeight.w600,
                     color: slot.availableSpots == 0 && !slot.hasStarted ? theme.colorScheme.error : null,
                   ),
+                ),
+              ),
+              PagedColumn(
+                header: '',
+                width: 56,
+                center: true,
+                cell: (slot) => IconButton(
+                  tooltip: tr.showRegisteredGuests,
+                  onPressed: () => showSlotParticipants(context, activity: widget.activity, slot: slot),
+                  icon: const Icon(Icons.groups_outlined),
                 ),
               ),
             ],

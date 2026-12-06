@@ -615,4 +615,10 @@
   <data name="vodič" xml:space="preserve">
     <value>guide</value>
   </data>
+  <data name="Unesite najmanje 3 znaka za pretragu adrese." xml:space="preserve">
+    <value>Enter at least 3 characters to search for an address.</value>
+  </data>
+  <data name="Pretraga adrese trenutno nije dostupna. Lokaciju odaberite klikom na kartu." xml:space="preserve">
+    <value>Address search is currently unavailable. Pick the location by clicking on the map.</value>
+  </data>
 </root>

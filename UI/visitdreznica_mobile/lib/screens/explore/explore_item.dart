@@ -20,6 +20,21 @@ class ExploreItem {
   final String? extra;
 }
 
+/// Filteri u Istraži. [typeId] je tip sobe, tip opreme, kategorija aktivnosti ili tip mjesta,
+/// zavisno od odabrane vrste.
+class ExploreFilters {
+  const ExploreFilters({this.checkIn, this.checkOut, this.guests, this.typeId});
+
+  final DateTime? checkIn;
+  final DateTime? checkOut;
+  final int? guests;
+  final int? typeId;
+
+  bool get hasDates => checkIn != null && checkOut != null;
+
+  bool get isEmpty => !hasDates && guests == null && typeId == null;
+}
+
 class ExploreLoader {
   ExploreLoader(ApiClient api)
       : _rooms = RoomService(api),
@@ -32,10 +47,19 @@ class ExploreLoader {
   final ActivityService _activities;
   final PlaceService _places;
 
-  Future<List<ExploreItem>> load(ItemType type, String search) async {
+  Future<List<ExploreItem>> load(ItemType type, String search, ExploreFilters filters) async {
     switch (type) {
       case ItemType.room:
-        final page = await _rooms.getPage(RoomSearch(name: search), pageSize: 50);
+        final page = await _rooms.getPage(
+          RoomSearch(
+            name: search,
+            roomTypeId: filters.typeId,
+            minCapacity: filters.guests,
+            checkIn: filters.checkIn,
+            checkOut: filters.checkOut,
+          ),
+          pageSize: 50,
+        );
         return [
           for (final r in page.items)
             ExploreItem(
@@ -48,7 +72,7 @@ class ExploreLoader {
             ),
         ];
       case ItemType.equipment:
-        final page = await _equipment.getPage(EquipmentSearch(name: search), pageSize: 50);
+        final page = await _equipment.getPage(EquipmentSearch(name: search, equipmentTypeId: filters.typeId), pageSize: 50);
         return [
           for (final e in page.items)
             ExploreItem(
@@ -61,7 +85,7 @@ class ExploreLoader {
             ),
         ];
       case ItemType.activity:
-        final page = await _activities.getPage(ActivitySearch(name: search), pageSize: 50);
+        final page = await _activities.getPage(ActivitySearch(name: search, activityCategoryId: filters.typeId), pageSize: 50);
         return [
           for (final a in page.items)
             ExploreItem(
@@ -77,7 +101,7 @@ class ExploreLoader {
             ),
         ];
       case ItemType.place:
-        final page = await _places.getPage(PlaceSearch(name: search), pageSize: 50);
+        final page = await _places.getPage(PlaceSearch(name: search, placeTypeId: filters.typeId), pageSize: 50);
         return [
           for (final p in page.items)
             ExploreItem(

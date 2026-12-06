@@ -317,17 +317,11 @@ class L10nEn extends L10n {
   String get kpiRevenueThisMonth => 'Revenue this month';
 
   @override
-  String get kpiReservationsThisMonth => 'Reservations this month';
-
-  @override
   String get kpiAwaitingConfirmation => 'Awaiting confirmation';
 
   @override
   String get kpiAwaitingConfirmationHint =>
       'Paid, waiting for your confirmation';
-
-  @override
-  String get kpiArrivals7Days => 'Arrivals (7 days)';
 
   @override
   String get kpiAverageRating => 'Average rating';
@@ -2257,4 +2251,125 @@ class L10nEn extends L10n {
 
   @override
   String get inactiveMasculine => 'Inactive';
+
+  @override
+  String get yourNextReservation => 'Your next booking';
+
+  @override
+  String get visibility => 'Visibility';
+
+  @override
+  String get visibleReviews => 'Visible';
+
+  @override
+  String get hiddenReviews => 'Hidden';
+
+  @override
+  String get reviewVisible => 'Visible';
+
+  @override
+  String get reviewHidden => 'Hidden';
+
+  @override
+  String get hideReview => 'Hide review';
+
+  @override
+  String get showReview => 'Show review';
+
+  @override
+  String get reviewHiddenMessage =>
+      'The review is hidden and guests no longer see it.';
+
+  @override
+  String get reviewShownMessage => 'The review is visible to guests again.';
+
+  @override
+  String get hiddenReviewHint =>
+      'This review is hidden: guests do not see it and it is not counted in the average rating.';
+
+  @override
+  String get equipmentOccupancy => 'Equipment occupancy';
+
+  @override
+  String get occupancyByDay => 'Occupancy by day';
+
+  @override
+  String get noRentalsForDay => 'There are no rentals on the selected day.';
+
+  @override
+  String piecesRented(String name, int count) {
+    return '$name: $count pcs.';
+  }
+
+  @override
+  String get rentedToday => 'Rented today';
+
+  @override
+  String get registeredGuests => 'Registered guests';
+
+  @override
+  String get noRegisteredGuests => 'No one has registered for this slot yet.';
+
+  @override
+  String get showRegisteredGuests => 'Show registered guests';
+
+  @override
+  String get reservationHistory => 'Reservation history';
+
+  @override
+  String get allCities => 'All cities';
+
+  @override
+  String get newRoomType => 'New room type';
+
+  @override
+  String roomTypeAdded(String name) {
+    return 'Room type \"$name\" has been added.';
+  }
+
+  @override
+  String get minCapacity => 'Minimum people';
+
+  @override
+  String get anyCapacity => 'Any';
+
+  @override
+  String get averageRatingShort => 'Rating';
+
+  @override
+  String get searchAddress => 'Search address';
+
+  @override
+  String get addressSearchMinLength =>
+      'Enter at least 3 characters to search for an address.';
+
+  @override
+  String get addressNotFound =>
+      'Address not found. Try a different query or click on the map.';
+
+  @override
+  String get addressSearchHint =>
+      'Pick a result or click on the map; coordinates are filled in automatically.';
+
+  @override
+  String get kpiArrivalsToday => 'Arrivals today';
+
+  @override
+  String get kpiRoomOccupancy => 'Room occupancy';
+
+  @override
+  String get kpiRoomOccupancyHint => 'Occupancy this month';
+
+  @override
+  String get pendingRequests => 'Pending requests';
+
+  @override
+  String get noPendingRequests =>
+      'There are no paid reservations awaiting confirmation.';
+
+  @override
+  String get todaySchedule => 'Today';
+
+  @override
+  String get nothingToday => 'There are no arrivals, rentals or slots today.';
 }

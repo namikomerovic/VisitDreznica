@@ -200,6 +200,18 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
             ),
           const SizedBox(height: 8),
         ],
+        // Prije završetka dugme za ocjenu je onemogućeno, uz objašnjenje zašto.
+        if (reservation.isActive) ...[
+          FilledButton.tonalIcon(
+            onPressed: null,
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            icon: const Icon(Icons.star_outline_rounded),
+            label: Text(tr.rate),
+          ),
+          const SizedBox(height: 4),
+          Text(tr.reviewAfterReservation, textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 8),
+        ],
         if (reservation.itemId != null)
           OutlinedButton.icon(
             onPressed: () => openItemDetails(context, itemType, reservation.itemId!),

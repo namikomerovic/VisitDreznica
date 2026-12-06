@@ -317,16 +317,10 @@ class L10nBs extends L10n {
   String get kpiRevenueThisMonth => 'Prihod ovog mjeseca';
 
   @override
-  String get kpiReservationsThisMonth => 'Rezervacije ovog mjeseca';
-
-  @override
   String get kpiAwaitingConfirmation => 'Čeka potvrdu';
 
   @override
   String get kpiAwaitingConfirmationHint => 'Plaćene, čekaju vašu potvrdu';
-
-  @override
-  String get kpiArrivals7Days => 'Dolasci (7 dana)';
 
   @override
   String get kpiAverageRating => 'Prosječna ocjena';
@@ -2256,4 +2250,125 @@ class L10nBs extends L10n {
 
   @override
   String get inactiveMasculine => 'Neaktivan';
+
+  @override
+  String get yourNextReservation => 'Vaša sljedeća rezervacija';
+
+  @override
+  String get visibility => 'Vidljivost';
+
+  @override
+  String get visibleReviews => 'Vidljive';
+
+  @override
+  String get hiddenReviews => 'Sakrivene';
+
+  @override
+  String get reviewVisible => 'Vidljiva';
+
+  @override
+  String get reviewHidden => 'Sakrivena';
+
+  @override
+  String get hideReview => 'Sakrij recenziju';
+
+  @override
+  String get showReview => 'Prikaži recenziju';
+
+  @override
+  String get reviewHiddenMessage =>
+      'Recenzija je sakrivena i gosti je više ne vide.';
+
+  @override
+  String get reviewShownMessage => 'Recenzija je ponovo vidljiva gostima.';
+
+  @override
+  String get hiddenReviewHint =>
+      'Ova recenzija je sakrivena: gosti je ne vide i ne ulazi u prosječnu ocjenu.';
+
+  @override
+  String get equipmentOccupancy => 'Zauzetost opreme';
+
+  @override
+  String get occupancyByDay => 'Zauzetost po danu';
+
+  @override
+  String get noRentalsForDay => 'Za odabrani dan nema najmova.';
+
+  @override
+  String piecesRented(String name, int count) {
+    return '$name: $count kom.';
+  }
+
+  @override
+  String get rentedToday => 'Izdato danas';
+
+  @override
+  String get registeredGuests => 'Prijavljeni gosti';
+
+  @override
+  String get noRegisteredGuests => 'Na ovaj termin još niko nije prijavljen.';
+
+  @override
+  String get showRegisteredGuests => 'Prikaži prijavljene goste';
+
+  @override
+  String get reservationHistory => 'Historija rezervacija';
+
+  @override
+  String get allCities => 'Svi gradovi';
+
+  @override
+  String get newRoomType => 'Novi tip sobe';
+
+  @override
+  String roomTypeAdded(String name) {
+    return 'Tip sobe \"$name\" je dodan.';
+  }
+
+  @override
+  String get minCapacity => 'Najmanje osoba';
+
+  @override
+  String get anyCapacity => 'Bilo koji';
+
+  @override
+  String get averageRatingShort => 'Ocjena';
+
+  @override
+  String get searchAddress => 'Pretraži adresu';
+
+  @override
+  String get addressSearchMinLength =>
+      'Unesite najmanje 3 znaka za pretragu adrese.';
+
+  @override
+  String get addressNotFound =>
+      'Adresa nije pronađena. Pokušajte drugačije ili kliknite na kartu.';
+
+  @override
+  String get addressSearchHint =>
+      'Odaberite rezultat ili kliknite na kartu; koordinate se popunjavaju automatski.';
+
+  @override
+  String get kpiArrivalsToday => 'Dolasci danas';
+
+  @override
+  String get kpiRoomOccupancy => 'Zauzetost soba';
+
+  @override
+  String get kpiRoomOccupancyHint => 'Popunjenost u ovom mjesecu';
+
+  @override
+  String get pendingRequests => 'Zahtjevi na čekanju';
+
+  @override
+  String get noPendingRequests =>
+      'Nema plaćenih rezervacija koje čekaju potvrdu.';
+
+  @override
+  String get todaySchedule => 'Danas';
+
+  @override
+  String get nothingToday => 'Danas nema dolazaka, najmova ni termina.';
 }

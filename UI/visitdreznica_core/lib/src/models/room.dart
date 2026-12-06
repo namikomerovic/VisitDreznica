@@ -98,11 +98,19 @@ class RoomUpsertRequest {
 }
 
 class RoomSearch {
-  RoomSearch({this.name, this.roomTypeId, this.isActive});
+  RoomSearch({this.name, this.roomTypeId, this.isActive, this.minCapacity, this.checkIn, this.checkOut});
 
   final String? name;
   final int? roomTypeId;
   final bool? isActive;
+  final int? minCapacity;
+
+  /// Uz [checkOut]: samo sobe slobodne u tom periodu.
+  final DateTime? checkIn;
+  final DateTime? checkOut;
+
+  static String _date(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
 
   Map<String, dynamic> toQuery({required int page, required int pageSize}) {
     final trimmed = name?.trim();
@@ -113,6 +121,11 @@ class RoomSearch {
       if (trimmed != null && trimmed.isNotEmpty) 'name': trimmed,
       if (roomTypeId != null) 'roomTypeId': roomTypeId,
       if (isActive != null) 'isActive': isActive,
+      if (minCapacity != null) 'minCapacity': minCapacity,
+      if (checkIn != null && checkOut != null) ...{
+        'checkIn': _date(checkIn!),
+        'checkOut': _date(checkOut!),
+      },
     };
   }
 }

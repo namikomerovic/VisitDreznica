@@ -12,5 +12,6 @@ public interface IReviewService : IReadService<ReviewResponse, ReviewSearchObjec
     Task<ReviewResponse> CreateAsync(ReviewInsertRequest request);
     Task<ReviewResponse> UpdateAsync(int id, ReviewUpdateRequest request);
     Task DeleteAsync(int id);
+    Task<ReviewResponse> SetHiddenAsync(int id, ReviewVisibilityRequest request);
     Task<List<ReviewSummaryItemResponse>> GetSummariesAsync(ItemType itemType);
 }

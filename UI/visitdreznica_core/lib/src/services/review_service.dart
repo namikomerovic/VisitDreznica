@@ -13,6 +13,7 @@ class ReviewService {
     int? itemId,
     int? minRating,
     int? maxRating,
+    bool? isHidden,
     int page = 1,
     int pageSize = 20,
   }) async {
@@ -23,6 +24,7 @@ class ReviewService {
       'itemId': itemId,
       'minRating': minRating,
       'maxRating': maxRating,
+      'isHidden': isHidden,
     });
     return PageResult.fromJson(json, Review.fromJson);
   }
@@ -55,4 +57,8 @@ class ReviewService {
   Future<void> delete(int id) async {
     await _api.delete('Reviews/$id');
   }
+
+  /// Administrator sakriva ili ponovo prikazuje recenziju.
+  Future<Review> setHidden(int id, bool hidden) async =>
+      Review.fromJson(await _api.put('Reviews/$id/visibility', body: {'isHidden': hidden}) as Map<String, dynamic>);
 }

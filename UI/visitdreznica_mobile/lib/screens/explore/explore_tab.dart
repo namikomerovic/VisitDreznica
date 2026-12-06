@@ -7,6 +7,7 @@ import 'package:visitdreznica_core/visitdreznica_core.dart';
 import '../../utils/item_type_ui.dart';
 import '../details/item_navigation.dart';
 import 'explore_card.dart';
+import 'explore_filter_bar.dart';
 import 'explore_item.dart';
 import '../map/places_map_screen.dart';
 
@@ -28,6 +29,7 @@ class _ExploreTabState extends State<ExploreTab> with ReloadOnLocaleChange {
   bool _loading = true;
   String? _error;
   List<ExploreItem> _items = [];
+  ExploreFilters _filters = const ExploreFilters();
   Map<int, ReviewSummaryItem> _ratings = {};
   int _requestId = 0;
 
@@ -62,6 +64,12 @@ class _ExploreTabState extends State<ExploreTab> with ReloadOnLocaleChange {
 
   void _onTypeChanged() {
     _searchController.clear();
+    _filters = const ExploreFilters();
+    _load();
+  }
+
+  void _onFiltersChanged(ExploreFilters filters) {
+    setState(() => _filters = filters);
     _load();
   }
 
@@ -75,7 +83,7 @@ class _ExploreTabState extends State<ExploreTab> with ReloadOnLocaleChange {
     });
 
     try {
-      final items = await _loader.load(type, _searchController.text);
+      final items = await _loader.load(type, _searchController.text, _filters);
       final ratings = await _reviews.getSummaries(type);
 
       if (!mounted || requestId != _requestId) return;
@@ -139,6 +147,8 @@ class _ExploreTabState extends State<ExploreTab> with ReloadOnLocaleChange {
             ],
           ),
         ),
+        const SizedBox(height: 8),
+        ExploreFilterBar(type: _type, filters: _filters, onChanged: _onFiltersChanged),
         const SizedBox(height: 8),
         Expanded(child: _buildList()),
       ],

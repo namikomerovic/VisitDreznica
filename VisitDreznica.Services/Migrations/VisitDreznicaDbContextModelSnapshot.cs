@@ -781,6 +781,9 @@ namespace VisitDreznica.Services.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<DateTime?>("ReminderSentAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("StartTime")
                         .HasColumnType("datetime2");
 
@@ -866,6 +869,9 @@ namespace VisitDreznica.Services.Migrations
 
                     b.Property<int?>("EquipmentId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("PlaceId")
                         .HasColumnType("int");

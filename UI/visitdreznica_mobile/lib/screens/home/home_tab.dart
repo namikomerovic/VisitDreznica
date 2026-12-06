@@ -4,7 +4,10 @@ import 'package:visitdreznica_core/visitdreznica_core.dart';
 
 import '../../utils/item_type_ui.dart';
 import '../../widgets/favorite_button.dart';
+import '../../widgets/item_thumbnail.dart';
+import '../../widgets/status_chip.dart';
 import '../details/item_navigation.dart';
+import '../reservations/reservation_details_screen.dart';
 import 'news_details_screen.dart';
 
 class HomeTab extends StatefulWidget {
@@ -20,7 +23,9 @@ class HomeTab extends StatefulWidget {
 class _HomeTabState extends State<HomeTab> with ReloadOnLocaleChange {
   late final RecommendationService _recommendations;
   late final NewsService _news;
+  late final ReservationService _reservations;
   late Future<List<Recommendation>> _recommendationsFuture;
+  late Future<Reservation?> _nextReservationFuture;
   late Future<PageResult<NewsItem>> _newsFuture;
 
   @override
@@ -29,6 +34,7 @@ class _HomeTabState extends State<HomeTab> with ReloadOnLocaleChange {
     final api = context.read<ApiClient>();
     _recommendations = RecommendationService(api);
     _news = NewsService(api);
+    _reservations = ReservationService(api);
     _load();
   }
 
@@ -39,11 +45,32 @@ class _HomeTabState extends State<HomeTab> with ReloadOnLocaleChange {
   void _load() {
     _recommendationsFuture = _recommendations.getForMe(take: 10);
     _newsFuture = _news.getPage(pageSize: 3);
+    _nextReservationFuture = _loadNextReservation();
+  }
+
+  /// Prva naredna (ili trenutna) aktivna rezervacija gosta.
+  Future<Reservation?> _loadNextReservation() async {
+    final page = await _reservations.getPage(
+      ReservationSearch(
+        statuses: {ReservationStatus.pending, ReservationStatus.confirmed},
+        from: DateTime.now(),
+        orderByStartTime: true,
+      ),
+      pageSize: 1,
+    );
+    return page.items.firstOrNull;
+  }
+
+  Future<void> _openReservation(Reservation reservation) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => ReservationDetailsScreen(reservationId: reservation.id)),
+    );
+    if (mounted) setState(() => _nextReservationFuture = _loadNextReservation());
   }
 
   Future<void> _refresh() async {
     setState(_load);
-    await Future.wait([_recommendationsFuture, _newsFuture]);
+    await Future.wait([_recommendationsFuture, _newsFuture, _nextReservationFuture]);
   }
 
   @override
@@ -100,6 +127,18 @@ class _HomeTabState extends State<HomeTab> with ReloadOnLocaleChange {
           FutureBuilder<List<Recommendation>>(
             future: _recommendationsFuture,
             builder: (context, snapshot) => _RecommendationsSection(snapshot: snapshot),
+          ),
+          FutureBuilder<Reservation?>(
+            future: _nextReservationFuture,
+            builder: (context, snapshot) {
+              final reservation = snapshot.data;
+              if (reservation == null) return const SizedBox.shrink();
+
+              return Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: _NextReservationCard(reservation: reservation, onTap: () => _openReservation(reservation)),
+              );
+            },
           ),
           const SizedBox(height: 24),
           Padding(
@@ -470,6 +509,65 @@ class _NewsCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _NextReservationCard extends StatelessWidget {
+  const _NextReservationCard({required this.reservation, required this.onTap});
+
+  final Reservation reservation;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final api = context.read<ApiClient>();
+    final itemId = reservation.roomId ?? reservation.equipmentId ?? reservation.activityId ?? 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Text(tr.yourNextReservation, style: theme.textTheme.titleLarge),
+        ),
+        const SizedBox(height: 10),
+        Card(
+          margin: const EdgeInsets.symmetric(horizontal: 20),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  ItemThumbnail(
+                    type: reservation.itemType,
+                    url: itemImageUrl(api, reservation.itemType, itemId,
+                        coverImageId: reservation.coverImageId, hasImage: reservation.hasImage),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(reservation.itemName,
+                            maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
+                        const SizedBox(height: 2),
+                        Text(reservation.periodLabel, style: theme.textTheme.bodySmall),
+                        const SizedBox(height: 6),
+                        StatusChip(status: reservation.status),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

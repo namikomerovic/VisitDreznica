@@ -102,3 +102,17 @@ abstract final class Accommodation {
   static const latitude = 43.520101;
   static const longitude = 17.737718;
 }
+/// Rezultat pretrage adrese (geokodiranje) za odabir lokacije na karti.
+class GeocodingResult {
+  GeocodingResult({required this.displayName, required this.latitude, required this.longitude});
+
+  final String displayName;
+  final double latitude;
+  final double longitude;
+
+  factory GeocodingResult.fromJson(Map<String, dynamic> json) => GeocodingResult(
+        displayName: json['displayName'] as String,
+        latitude: (json['latitude'] as num).toDouble(),
+        longitude: (json['longitude'] as num).toDouble(),
+      );
+}

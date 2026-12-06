@@ -655,12 +655,6 @@ abstract class L10n {
   /// **'Prihod ovog mjeseca'**
   String get kpiRevenueThisMonth;
 
-  /// No description provided for @kpiReservationsThisMonth.
-  ///
-  /// In bs, this message translates to:
-  /// **'Rezervacije ovog mjeseca'**
-  String get kpiReservationsThisMonth;
-
   /// No description provided for @kpiAwaitingConfirmation.
   ///
   /// In bs, this message translates to:
@@ -672,12 +666,6 @@ abstract class L10n {
   /// In bs, this message translates to:
   /// **'Plaćene, čekaju vašu potvrdu'**
   String get kpiAwaitingConfirmationHint;
-
-  /// No description provided for @kpiArrivals7Days.
-  ///
-  /// In bs, this message translates to:
-  /// **'Dolasci (7 dana)'**
-  String get kpiArrivals7Days;
 
   /// No description provided for @kpiAverageRating.
   ///
@@ -4068,6 +4056,228 @@ abstract class L10n {
   /// In bs, this message translates to:
   /// **'Neaktivan'**
   String get inactiveMasculine;
+
+  /// No description provided for @yourNextReservation.
+  ///
+  /// In bs, this message translates to:
+  /// **'Vaša sljedeća rezervacija'**
+  String get yourNextReservation;
+
+  /// No description provided for @visibility.
+  ///
+  /// In bs, this message translates to:
+  /// **'Vidljivost'**
+  String get visibility;
+
+  /// No description provided for @visibleReviews.
+  ///
+  /// In bs, this message translates to:
+  /// **'Vidljive'**
+  String get visibleReviews;
+
+  /// No description provided for @hiddenReviews.
+  ///
+  /// In bs, this message translates to:
+  /// **'Sakrivene'**
+  String get hiddenReviews;
+
+  /// No description provided for @reviewVisible.
+  ///
+  /// In bs, this message translates to:
+  /// **'Vidljiva'**
+  String get reviewVisible;
+
+  /// No description provided for @reviewHidden.
+  ///
+  /// In bs, this message translates to:
+  /// **'Sakrivena'**
+  String get reviewHidden;
+
+  /// No description provided for @hideReview.
+  ///
+  /// In bs, this message translates to:
+  /// **'Sakrij recenziju'**
+  String get hideReview;
+
+  /// No description provided for @showReview.
+  ///
+  /// In bs, this message translates to:
+  /// **'Prikaži recenziju'**
+  String get showReview;
+
+  /// No description provided for @reviewHiddenMessage.
+  ///
+  /// In bs, this message translates to:
+  /// **'Recenzija je sakrivena i gosti je više ne vide.'**
+  String get reviewHiddenMessage;
+
+  /// No description provided for @reviewShownMessage.
+  ///
+  /// In bs, this message translates to:
+  /// **'Recenzija je ponovo vidljiva gostima.'**
+  String get reviewShownMessage;
+
+  /// No description provided for @hiddenReviewHint.
+  ///
+  /// In bs, this message translates to:
+  /// **'Ova recenzija je sakrivena: gosti je ne vide i ne ulazi u prosječnu ocjenu.'**
+  String get hiddenReviewHint;
+
+  /// No description provided for @equipmentOccupancy.
+  ///
+  /// In bs, this message translates to:
+  /// **'Zauzetost opreme'**
+  String get equipmentOccupancy;
+
+  /// No description provided for @occupancyByDay.
+  ///
+  /// In bs, this message translates to:
+  /// **'Zauzetost po danu'**
+  String get occupancyByDay;
+
+  /// No description provided for @noRentalsForDay.
+  ///
+  /// In bs, this message translates to:
+  /// **'Za odabrani dan nema najmova.'**
+  String get noRentalsForDay;
+
+  /// No description provided for @piecesRented.
+  ///
+  /// In bs, this message translates to:
+  /// **'{name}: {count} kom.'**
+  String piecesRented(String name, int count);
+
+  /// No description provided for @rentedToday.
+  ///
+  /// In bs, this message translates to:
+  /// **'Izdato danas'**
+  String get rentedToday;
+
+  /// No description provided for @registeredGuests.
+  ///
+  /// In bs, this message translates to:
+  /// **'Prijavljeni gosti'**
+  String get registeredGuests;
+
+  /// No description provided for @noRegisteredGuests.
+  ///
+  /// In bs, this message translates to:
+  /// **'Na ovaj termin još niko nije prijavljen.'**
+  String get noRegisteredGuests;
+
+  /// No description provided for @showRegisteredGuests.
+  ///
+  /// In bs, this message translates to:
+  /// **'Prikaži prijavljene goste'**
+  String get showRegisteredGuests;
+
+  /// No description provided for @reservationHistory.
+  ///
+  /// In bs, this message translates to:
+  /// **'Historija rezervacija'**
+  String get reservationHistory;
+
+  /// No description provided for @allCities.
+  ///
+  /// In bs, this message translates to:
+  /// **'Svi gradovi'**
+  String get allCities;
+
+  /// No description provided for @newRoomType.
+  ///
+  /// In bs, this message translates to:
+  /// **'Novi tip sobe'**
+  String get newRoomType;
+
+  /// No description provided for @roomTypeAdded.
+  ///
+  /// In bs, this message translates to:
+  /// **'Tip sobe \"{name}\" je dodan.'**
+  String roomTypeAdded(String name);
+
+  /// No description provided for @minCapacity.
+  ///
+  /// In bs, this message translates to:
+  /// **'Najmanje osoba'**
+  String get minCapacity;
+
+  /// No description provided for @anyCapacity.
+  ///
+  /// In bs, this message translates to:
+  /// **'Bilo koji'**
+  String get anyCapacity;
+
+  /// No description provided for @averageRatingShort.
+  ///
+  /// In bs, this message translates to:
+  /// **'Ocjena'**
+  String get averageRatingShort;
+
+  /// No description provided for @searchAddress.
+  ///
+  /// In bs, this message translates to:
+  /// **'Pretraži adresu'**
+  String get searchAddress;
+
+  /// No description provided for @addressSearchMinLength.
+  ///
+  /// In bs, this message translates to:
+  /// **'Unesite najmanje 3 znaka za pretragu adrese.'**
+  String get addressSearchMinLength;
+
+  /// No description provided for @addressNotFound.
+  ///
+  /// In bs, this message translates to:
+  /// **'Adresa nije pronađena. Pokušajte drugačije ili kliknite na kartu.'**
+  String get addressNotFound;
+
+  /// No description provided for @addressSearchHint.
+  ///
+  /// In bs, this message translates to:
+  /// **'Odaberite rezultat ili kliknite na kartu; koordinate se popunjavaju automatski.'**
+  String get addressSearchHint;
+
+  /// No description provided for @kpiArrivalsToday.
+  ///
+  /// In bs, this message translates to:
+  /// **'Dolasci danas'**
+  String get kpiArrivalsToday;
+
+  /// No description provided for @kpiRoomOccupancy.
+  ///
+  /// In bs, this message translates to:
+  /// **'Zauzetost soba'**
+  String get kpiRoomOccupancy;
+
+  /// No description provided for @kpiRoomOccupancyHint.
+  ///
+  /// In bs, this message translates to:
+  /// **'Popunjenost u ovom mjesecu'**
+  String get kpiRoomOccupancyHint;
+
+  /// No description provided for @pendingRequests.
+  ///
+  /// In bs, this message translates to:
+  /// **'Zahtjevi na čekanju'**
+  String get pendingRequests;
+
+  /// No description provided for @noPendingRequests.
+  ///
+  /// In bs, this message translates to:
+  /// **'Nema plaćenih rezervacija koje čekaju potvrdu.'**
+  String get noPendingRequests;
+
+  /// No description provided for @todaySchedule.
+  ///
+  /// In bs, this message translates to:
+  /// **'Danas'**
+  String get todaySchedule;
+
+  /// No description provided for @nothingToday.
+  ///
+  /// In bs, this message translates to:
+  /// **'Danas nema dolazaka, najmova ni termina.'**
+  String get nothingToday;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

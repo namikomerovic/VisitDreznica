@@ -43,11 +43,21 @@ public class ReportService(VisitDreznicaDbContext dbContext) : IReportService
             .CountAsync(x => x.Status == ReservationStatus.Pending &&
                              x.Payments.Any(p => p.Status == PaymentStatus.Succeeded));
 
-        var arrivalsUntil = now.AddDays(7);
-        var upcomingArrivals = await dbContext.Set<RoomReservation>()
-            .CountAsync(x => x.Status == ReservationStatus.Confirmed && x.StartTime >= now && x.StartTime < arrivalsUntil);
+        var todayStart = now.Date;
+        var tomorrowStart = todayStart.AddDays(1);
+        var arrivalsToday = await dbContext.Set<RoomReservation>()
+            .CountAsync(x => ReservationRules.ActiveStatuses.Contains(x.Status) &&
+                             x.StartTime >= todayStart && x.StartTime < tomorrowStart);
+
+        var today = DateOnly.FromDateTime(now);
+        var occupancy = await GetOccupancyAsync(new ReportPeriodRequest
+        {
+            From = new DateOnly(today.Year, today.Month, 1),
+            To = new DateOnly(today.Year, today.Month, DateTime.DaysInMonth(today.Year, today.Month))
+        });
 
         var reviewStats = await dbContext.Reviews
+            .Where(x => !x.IsHidden)
             .GroupBy(_ => 1)
             .Select(g => new { Average = g.Average(x => (double)x.Rating), Count = g.Count() })
             .FirstOrDefaultAsync();
@@ -61,9 +71,9 @@ public class ReportService(VisitDreznicaDbContext dbContext) : IReportService
         {
             RevenueThisMonth = Net(payments, refunds, monthStart, nextMonthStart),
             RevenueLastMonth = Net(payments, refunds, lastMonthStart, monthStart),
-            ReservationsThisMonth = await dbContext.Reservations.CountAsync(x => x.CreatedAt >= monthStart),
             AwaitingConfirmation = awaitingConfirmation,
-            UpcomingArrivals = upcomingArrivals,
+            ArrivalsToday = arrivalsToday,
+            RoomOccupancyThisMonth = occupancy.OccupancyPercent,
             AverageRating = reviewStats is null ? null : Math.Round(reviewStats.Average, 2),
             ReviewCount = reviewStats?.Count ?? 0,
             GuestCount = guestCount,
@@ -195,7 +205,7 @@ public class ReportService(VisitDreznicaDbContext dbContext) : IReportService
             .ToListAsync();
 
         var activityRatings = await dbContext.Reviews.AsNoTracking()
-            .Where(x => x.ActivityId != null)
+            .Where(x => x.ActivityId != null && !x.IsHidden)
             .GroupBy(x => x.ActivityId!.Value)
             .Select(g => new { Id = g.Key, Average = g.Average(x => (double)x.Rating), Count = g.Count() })
             .ToDictionaryAsync(x => x.Id);
@@ -225,8 +235,8 @@ public class ReportService(VisitDreznicaDbContext dbContext) : IReportService
             .Select(x => new PlaceRatingResponse
             {
                 Name = x.Name,
-                AverageRating = dbContext.Reviews.Where(r => r.PlaceId == x.Id).Average(r => (double?)r.Rating),
-                ReviewCount = dbContext.Reviews.Count(r => r.PlaceId == x.Id),
+                AverageRating = dbContext.Reviews.Where(r => r.PlaceId == x.Id && !r.IsHidden).Average(r => (double?)r.Rating),
+                ReviewCount = dbContext.Reviews.Count(r => r.PlaceId == x.Id && !r.IsHidden),
                 FavoriteCount = dbContext.Favorites.Count(f => f.PlaceId == x.Id),
                 ViewCount = dbContext.ContentViews.Count(v => v.PlaceId == x.Id &&
                                                               v.ViewedAt >= period.FromUtc &&

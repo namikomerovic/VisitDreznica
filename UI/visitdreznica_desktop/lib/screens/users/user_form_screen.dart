@@ -5,6 +5,7 @@ import 'package:visitdreznica_core/visitdreznica_core.dart';
 import '../../widgets/adaptive_row.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/error_view.dart';
+import 'user_reservations_section.dart';
 
 class UserFormScreen extends StatefulWidget {
   const UserFormScreen({super.key, this.userId});
@@ -477,6 +478,15 @@ class _UserFormScreenState extends State<UserFormScreen> {
                     ),
                   ),
                 ),
+                if (user != null) ...[
+                  const SizedBox(height: 16),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: UserReservationsSection(userId: user.id),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 Align(
                   alignment: Alignment.centerRight,

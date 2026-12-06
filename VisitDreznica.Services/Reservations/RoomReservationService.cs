@@ -139,7 +139,7 @@ public class RoomReservationService(
         return (room, quote);
     }
 
-    private static DateTime ToCheckInTime(DateOnly date) => date.ToDateTime(CheckInTimeUtc, DateTimeKind.Utc);
+    internal static DateTime ToCheckInTime(DateOnly date) => date.ToDateTime(CheckInTimeUtc, DateTimeKind.Utc);
 
-    private static DateTime ToCheckOutTime(DateOnly date) => date.ToDateTime(CheckOutTimeUtc, DateTimeKind.Utc);
+    internal static DateTime ToCheckOutTime(DateOnly date) => date.ToDateTime(CheckOutTimeUtc, DateTimeKind.Utc);
 }

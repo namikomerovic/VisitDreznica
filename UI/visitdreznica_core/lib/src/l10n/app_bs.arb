@@ -163,10 +163,8 @@
   },
   "exportReport": "Izvezi izvještaj",
   "kpiRevenueThisMonth": "Prihod ovog mjeseca",
-  "kpiReservationsThisMonth": "Rezervacije ovog mjeseca",
   "kpiAwaitingConfirmation": "Čeka potvrdu",
   "kpiAwaitingConfirmationHint": "Plaćene, čekaju vašu potvrdu",
-  "kpiArrivals7Days": "Dolasci (7 dana)",
   "kpiAverageRating": "Prosječna ocjena",
   "kpiFromReviews": "Iz {count} recenzija",
   "@kpiFromReviews": {
@@ -1304,5 +1302,59 @@
   "inactiveMasculinePlural": "Neaktivni",
   "noUsers": "Nema korisnika za prikaz.",
   "roles": "Uloge",
-  "inactiveMasculine": "Neaktivan"
+  "inactiveMasculine": "Neaktivan",
+  "yourNextReservation": "Vaša sljedeća rezervacija",
+  "visibility": "Vidljivost",
+  "visibleReviews": "Vidljive",
+  "hiddenReviews": "Sakrivene",
+  "reviewVisible": "Vidljiva",
+  "reviewHidden": "Sakrivena",
+  "hideReview": "Sakrij recenziju",
+  "showReview": "Prikaži recenziju",
+  "reviewHiddenMessage": "Recenzija je sakrivena i gosti je više ne vide.",
+  "reviewShownMessage": "Recenzija je ponovo vidljiva gostima.",
+  "hiddenReviewHint": "Ova recenzija je sakrivena: gosti je ne vide i ne ulazi u prosječnu ocjenu.",
+  "equipmentOccupancy": "Zauzetost opreme",
+  "occupancyByDay": "Zauzetost po danu",
+  "noRentalsForDay": "Za odabrani dan nema najmova.",
+  "piecesRented": "{name}: {count} kom.",
+  "@piecesRented": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rentedToday": "Izdato danas",
+  "registeredGuests": "Prijavljeni gosti",
+  "noRegisteredGuests": "Na ovaj termin još niko nije prijavljen.",
+  "showRegisteredGuests": "Prikaži prijavljene goste",
+  "reservationHistory": "Historija rezervacija",
+  "allCities": "Svi gradovi",
+  "newRoomType": "Novi tip sobe",
+  "roomTypeAdded": "Tip sobe \"{name}\" je dodan.",
+  "@roomTypeAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "minCapacity": "Najmanje osoba",
+  "anyCapacity": "Bilo koji",
+  "averageRatingShort": "Ocjena",
+  "searchAddress": "Pretraži adresu",
+  "addressSearchMinLength": "Unesite najmanje 3 znaka za pretragu adrese.",
+  "addressNotFound": "Adresa nije pronađena. Pokušajte drugačije ili kliknite na kartu.",
+  "addressSearchHint": "Odaberite rezultat ili kliknite na kartu; koordinate se popunjavaju automatski.",
+  "kpiArrivalsToday": "Dolasci danas",
+  "kpiRoomOccupancy": "Zauzetost soba",
+  "kpiRoomOccupancyHint": "Popunjenost u ovom mjesecu",
+  "pendingRequests": "Zahtjevi na čekanju",
+  "noPendingRequests": "Nema plaćenih rezervacija koje čekaju potvrdu.",
+  "todaySchedule": "Danas",
+  "nothingToday": "Danas nema dolazaka, najmova ni termina."
 }
